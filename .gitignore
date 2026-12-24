@@ -60,3 +60,11 @@ campus-care-backend/campus-care-backend/uploads/
 campus-care-backend/target/
 campus-care-backend/campus-care-backend/target/
 campus-care-backend/.git-archived-*/
+
+# ── Python / CampusCare Agent ───────────────────
+.venv/
+.cache/
+__pycache__/
+*.pyc
+.pytest_cache/
+campus-care-agent/data/

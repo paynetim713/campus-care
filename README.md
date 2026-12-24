@@ -1,15 +1,16 @@
 # CampusCare
 
-校园报修小系统。学生发起工单，技术员接单处理，管理员看后台。Android 客户端 + Spring Boot 后端。
+校园报修小系统。学生发起工单，技术员接单处理，管理员看后台。包含 Android 客户端、Spring Boot 后端和一个报修客服 Agent 服务。
 
 学校里有时报修流程挺乱的——表单、群消息、个人微信、当面口头，全在用。所以拿这个场景练手，做一套统一的报修工单流程。
 
-## 包含两部分
+## 包含三部分
 
 ```
-CampusCare/             ← 仓库根目录
+CampusCare/              ← 仓库根目录
 ├── CampusCare/          Android 客户端（Java）
-└── campus-care-backend/ Spring Boot 后端（Java 17）
+├── campus-care-backend/ Spring Boot 后端（Java 17）
+└── campus-care-agent/   智能校园报修 Agent（FastAPI + LangGraph + 混合 RAG）
 ```
 
 放在一个仓库里，方便一起改。如果只关心其中一端可以只 clone 之后进对应子目录。
@@ -19,6 +20,8 @@ CampusCare/             ← 仓库根目录
 **后端**：Spring Boot 3.5、Spring Data JPA、MySQL 8、Spring Mail（用于密码重置邮件）、springdoc OpenAPI、Lombok。
 
 **Android**：原生 Java、AppCompat + Material、Retrofit + OkHttp + Gson、Glide（图片），minSdk 26 / targetSdk 34，用 ViewBinding。
+
+**客服 Agent（`campus-care-agent/`）**：Python 3.11+、FastAPI（SSE 流式）、LangGraph、FAISS（`bge-small-zh-v1.5`）+ BM25 + `bge-reranker-base`、SQLite、可选 Redis。
 
 数据库是 MySQL，本地用 XAMPP 起就行。生产部署用的 Railway（后端那个 Dockerfile 就是给 Railway 用的）。
 
@@ -90,6 +93,26 @@ App 内置了一个服务器设置页（`ServerConfigHelper`）
 后端把图片存到运行目录下的 `./uploads/`。本地跑没问题，部署的时候要给容器挂一个持久卷上去，不然重启就丢了。
 
 
+
+## 跑客服 Agent（`campus-care-agent/`）
+
+用来查自己的工单、问报修规章，以及走二次确认提交/评价/撤销工单。默认自带本地 SQLite 测试工单，配好 `CAMPUSCARE_TOKEN` 和 `CAMPUSCARE_PORT` 就可以直接连上面的 Spring Boot 后端。
+
+```bash
+cd campus-care-agent
+cp .env.example .env      # 填 DEEPSEEK_API_KEY（不填也能走本地降级模式）
+pip install -r requirements.txt
+python app.py --open
+```
+
+跑单测和离线评测：
+
+```bash
+pytest test_v2.py -v
+python eval.py
+```
+
+更多说明和评测数据见 [`campus-care-agent/README.md`](campus-care-agent/README.md)。
 
 ## 协议
 
